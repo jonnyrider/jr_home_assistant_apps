@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 import requests
 
 from classify import analyse, classify
+from organise import organise_download
 
 OPTIONS_FILE = "/data/options.json"
 STATE_FILE = "/data/processed.json"
@@ -395,6 +396,7 @@ def sync_once(rd, pyload, opts, state, stats):
         if isinstance(pid, int):
             state["pending"][str(pid)] = {
                 "title": title, "kind": kind, "torrent": name,
+                "folder": folder, "files": filenames,
                 "sent_at": datetime.now(timezone.utc).isoformat()}
         else:
             log.warning("pyLoad didn't return a package id for '%s', so its "
@@ -420,7 +422,7 @@ def sync_once(rd, pyload, opts, state, stats):
         save_state(state)
 
 
-def check_completions(pyload, state):
+def check_completions(pyload, state, opts):
     """See which packages we sent have finished (or failed) in pyLoad."""
     if not state["pending"]:
         return
@@ -443,6 +445,11 @@ def check_completions(pyload, state):
         done, failed, total = package_progress(p)
         if total and done == total:
             log.info("Download complete: %s", info["title"])
+            if opts.get("organise_files", True) and info.get("kind") in ("tv", "film"):
+                try:
+                    organise_download(info, opts.get("media_path", "/media/Media"))
+                except OSError as e:
+                    log.warning("Could not move the files for '%s': %s", info["title"], e)
             state["last_completed"] = {"title": info["title"], "kind": info["kind"],
                                        "torrent": info["torrent"], "at": now}
             del state["pending"][pid]
@@ -509,7 +516,7 @@ def main():
             log.error("Sync failed: %s", e)
             error = str(e)
         try:
-            check_completions(pyload, state)
+            check_completions(pyload, state, opts)
         except Exception as e:
             log.warning("Could not check pyLoad download progress: %s", e)
             error = error or f"pyLoad progress check failed: {e}"

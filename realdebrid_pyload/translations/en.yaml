@@ -40,6 +40,12 @@ configuration:
   tv_subfolders:
     name: TV show and season subfolders
     description: Save as "TV Shows/Show Name/Season 01" instead of straight into the TV folder.
+  organise_files:
+    name: Move finished downloads into show/season and film folders
+    description: Needed for Jellyfin/Plex with current pyload-ng, which can only save one folder deep.
+  media_path:
+    name: pyLoad download folder (as Home Assistant sees it)
+    description: The folder that contains your TV and Movies folders, e.g. /media/Media for Home Assistant's media > Media folder.
   film_subfolders:
     name: Film subfolders
     description: Save as "Movies/Title (Year)" instead of straight into the films folder.

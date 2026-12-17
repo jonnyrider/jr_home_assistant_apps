@@ -44,11 +44,15 @@ films. If the torrent's name gives no clue, it checks the individual file names.
 The Log tab shows which way each download was sorted.
 
 **Current pyload-ng only allows one folder level**, and it replaces spaces and
-other special characters with `_`. So with pyload-ng you get `TV_Shows/` and
-`Movies/` (with each release's files inside), not the show/season subfolders
-above. Use folder names without spaces (e.g. `TV`) to avoid the underscores. Plex,
-Jellyfin and Emby all cope with this layout, because they read the show, season
-and year from the file names.
+other special characters with `_`. So pyLoad itself saves into `TV/` and
+`Movies/`. Use folder names without spaces (e.g. `TV`) to avoid the underscores.
+
+To get the show/season and film subfolders Jellyfin needs, turn on **Move finished
+downloads** and set **media_path** to the folder that holds your `TV` and
+`Movies` folders, as Home Assistant sees it. For Home Assistant's
+*media → Media* folder that is `/media/Media`. When a download finishes, the app
+moves its files to e.g. `TV/The Bear/Season 02/`. Downloads sorted as "other"
+are left where pyLoad put them.
 
 Folders are **relative to pyLoad's download folder** (pyLoad → Settings → General →
 Download folder). pyLoad's **"Create folder for each package"** setting must be on
